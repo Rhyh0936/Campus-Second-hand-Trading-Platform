@@ -1,5 +1,3 @@
-#安装组件包
-D:\FleakMarket\FleakMarket-Background\npm install
+需要先创建数据库, 下载sql文件运行创建数据库
 
-#运行环境
-D:\FleakMarket\FleakMarket-Background\npm run dev
+然后再配置文件中修改数据库的密码即可
