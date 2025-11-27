@@ -12,7 +12,7 @@ import java.util.List;
  */
 @RestController
 @RequestMapping(value = "/fileUpload")
-public class FileuploadController {
+public class FileUploadController {
 
     @Autowired
     private FileuploadService fileuploadservice;
@@ -23,6 +23,7 @@ public class FileuploadController {
      */
     @RequestMapping(value = "/imgUpload" ,method = RequestMethod.POST)
     public List<String> imgUpload(@RequestParam("file") MultipartFile[] file) throws Exception{
+        System.out.println("文件上传.....");
         return fileuploadservice.imgUpload(file);
     }
 }

@@ -37,7 +37,7 @@ public class FileuploadService {
             try {
                 uploadFile.transferTo(new File(folder, fileName));
                 //静态资源访问地址返回
-                result.add("http://localhost:1024/"+ format + fileName);
+                result.add("http://localhost:9999/"+ format + fileName);
             } catch (IOException e){
                 System.err.println(e.getMessage());
             }
