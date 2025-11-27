@@ -1,9 +1,12 @@
 package com.ct.controller.ForegroundController;
 
+import cn.hutool.json.JSONUtil;
 import com.ct.model.ForegroundModel.Fc;
+import com.ct.model.ForegroundModel.Product;
 import com.ct.model.ForegroundModel.Sc;
 import com.ct.service.ForegroundService.classifyService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
@@ -11,22 +14,40 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 import java.util.Map;
 
+import static com.ct.constant.RedisConstants.FC_LIST_KEY;
+import static com.ct.constant.RedisConstants.MY_COLLECT_KEY;
+
 /**
  * 前台分类模块接口
  */
 @RestController
 @RequestMapping(value = "/classify")
-public class classifyControlloer {
+public class classifyController {
     @Autowired
     private classifyService classifyService;
+    @Autowired
+    private StringRedisTemplate stringRedisTemplate;
 
     /**
      * 查询一级分类列表
      * @return
      */
     @RequestMapping(value = "/flnb",method = RequestMethod.GET)
-    public List<Fc> selectAllclass(){
-        return classifyService.selectAllclass();
+    public List<Fc> selectAllClass(){
+        System.out.println("查询一级分类列表......");
+
+        String fcListStr = stringRedisTemplate.opsForValue().get(FC_LIST_KEY);
+
+        if(fcListStr != null){
+            // redis存在，直接返回
+            return JSONUtil.toList(fcListStr, Fc.class);
+        }
+
+        // redis不存在，从数据库获取并写入redis
+        List<Fc> fcList = classifyService.selectAllclass();
+
+        stringRedisTemplate.opsForValue().set(FC_LIST_KEY,JSONUtil.toJsonStr(fcList));
+        return fcList;
     }
 
     /**

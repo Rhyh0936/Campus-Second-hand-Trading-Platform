@@ -1,12 +1,16 @@
 package com.ct.controller.ForegroundController;
 
+import cn.hutool.json.JSONUtil;
 import com.ct.model.ForegroundModel.Product;
 import com.ct.service.ForegroundService.ProductService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+
+import static com.ct.constant.RedisConstants.*;
 
 /**
  * 前台商品模块
@@ -16,6 +20,8 @@ import java.util.Map;
 public class productController {
     @Autowired
     private ProductService proservice;
+    @Autowired
+    private StringRedisTemplate stringRedisTemplate;
 
     /**
      * 查询七天之内发布的商品(最新商品接口）
@@ -33,7 +39,22 @@ public class productController {
      */
     @RequestMapping(value = "/selectByHot",method = RequestMethod.GET)
     public List<Product> selectByHot(int typeid){
-        return proservice.selectByHot(typeid);
+        System.out.println("查询热门商品......");
+        String hotProductKey = HOT_PRODUCT_KEY + typeid;
+
+        String hotProductStr = stringRedisTemplate.opsForValue().get(hotProductKey);
+
+        if(hotProductStr != null){
+            // redis存在，直接返回
+            return JSONUtil.toList(hotProductStr,Product.class);
+        }
+
+        // redis不存在，从数据库获取并写入redis
+        List<Product> productList = proservice.selectByHot(typeid);
+
+        stringRedisTemplate.opsForValue().set(hotProductKey,JSONUtil.toJsonStr(productList));
+
+        return productList;
     }
 
     /**
@@ -113,7 +134,21 @@ public class productController {
      */
     @RequestMapping(value = "/selectMyCollectById",method = RequestMethod.GET)
     public List<Product> selectMyCollectById(int id){
-        return proservice.selectMyCollectById(id);
+        System.out.println("查询我的收藏......");
+        String myCollectKey = MY_COLLECT_KEY + id;
+
+        String myCollectStr = stringRedisTemplate.opsForValue().get(myCollectKey);
+
+        if(myCollectStr != null){
+            // redis存在，直接返回
+            return JSONUtil.toList(myCollectStr,Product.class);
+        }
+
+        // redis不存在，从数据库获取并写入redis
+        List<Product> productList = proservice.selectMyCollectById(id);
+
+        stringRedisTemplate.opsForValue().set(myCollectKey,JSONUtil.toJsonStr(productList));
+        return productList;
     }
 
     /**
@@ -123,6 +158,7 @@ public class productController {
      */
     @RequestMapping(value = "/selectMyProductById",method = RequestMethod.GET)
     public List<Map<String,Object>> selectMyProductById(int id){
+        System.out.println("查询我的发布的商品......");
         return proservice.selectMyProductById(id);
     }
 
@@ -180,7 +216,20 @@ public class productController {
      */
     @RequestMapping(value = "/selectByCommend",method = RequestMethod.GET)
     public List<Product> selectByCommend(){
-        return proservice.selectByCommend();
+        System.out.println("商品推荐列表......");
+
+        String recommendStr = stringRedisTemplate.opsForValue().get(RECOMMEND_PRODUCT_KEY);
+
+        if(recommendStr != null){
+            // redis存在，直接返回
+            return JSONUtil.toList(recommendStr,Product.class);
+        }
+
+        // redis不存在，从数据库获取并写入redis
+        List<Product> productList = proservice.selectByCommend();
+
+        stringRedisTemplate.opsForValue().set(RECOMMEND_PRODUCT_KEY,JSONUtil.toJsonStr(productList));
+        return productList;
     }
 
     /**
