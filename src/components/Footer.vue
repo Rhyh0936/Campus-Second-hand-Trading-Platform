@@ -35,8 +35,8 @@
         </el-col>
         <el-col :span="4">
           <div class="phone">
-            <p>187-138-27231</p>
-            <span>周一至周日 9:00-18:00</span>
+            <p>1XX-XXX-XXXXX</p>
+            <span>周一至周日 X:XX-XX:XX</span>
           </div>
         </el-col>
      </el-row>
