@@ -4,7 +4,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.annotation.Resource;
 import java.io.File;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
@@ -13,36 +12,33 @@ import java.util.*;
 @Service
 public class FileuploadService {
 
-    //绑定文件上传路径到uploadPath
     @Value("${web.upload-path}")
     private String uploadPath;
+    
+    @Value("${server.port}") // 注入端口配置，避免硬编码
+    private String serverPort;
 
-    //本地文件上传
     SimpleDateFormat sdf = new SimpleDateFormat("yyyy/MM/dd/");
 
     public List<String> imgUpload(MultipartFile[] files) {
         List<String> result = new ArrayList<>();
         for (MultipartFile uploadFile : files) {
-
-            //创建修改日期路径
-            String format = sdf.format(new Date());
-            File folder = new File(uploadPath + File.separator + format);
-
+            // 直接使用基础目录，不创建日期子目录
+            File folder = new File(uploadPath);
             if(!folder.isDirectory()){
                 folder.mkdirs();
             }
-
-            //时间戳+文件本名作为新文件名
-            String fileName =  System.currentTimeMillis() + "-" + uploadFile.getOriginalFilename();
+            String fileName = uploadFile.getOriginalFilename();
             try {
-                uploadFile.transferTo(new File(folder, fileName));
-                //静态资源访问地址返回
-                result.add("http://localhost:9999/"+ format + fileName);
+                // 构建完整的文件保存路径（直接放在基础目录）
+                File destFile = new File(folder, fileName);
+                uploadFile.transferTo(destFile);
+                // 返回正确的访问URL：端口 + 文件名（无日期路径）
+                result.add("http://localhost:" + serverPort + "/" + fileName);
             } catch (IOException e){
                 System.err.println(e.getMessage());
             }
         }
         return result;
     }
-
 }
