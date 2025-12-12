@@ -9,7 +9,12 @@ import ElementUI from 'element-ui';
 import 'element-ui/lib/theme-chalk/index.css';
 import moment from 'moment';
 
-axios.defaults.baseURL = '/api';
+// 开发环境使用代理，生产环境直接使用后端地址
+if (process.env.NODE_ENV === 'development') {
+  axios.defaults.baseURL = '/api';
+} else {
+  axios.defaults.baseURL = 'http://localhost:9999';
+}
 axios.defaults.timeout = 60000;
 
 Vue.config.productionTip = false;
